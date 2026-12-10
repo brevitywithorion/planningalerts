@@ -50,4 +50,9 @@ describe ApiHowtoHelper do
       expect(helper.api_example_suburb_state_and_postcode_url_html(format: "rss", key: nil)).to eq("http://api.planningalerts.org.au:34433/applications.rss?<strong>key</strong>=[key]&amp;<strong>postcode</strong>=[postcode]&amp;<strong>state</strong>=[state]&amp;<strong>suburb</strong>=[suburb]")
     end
   end
+
+  it "leaves an api key alone that contains the stand-in digits" do
+    expect(helper.api_example_latlong_url_html(format: "rss", key: "a11b22c33d44")).to eq("http://api.planningalerts.org.au/applications.rss?<strong>key</strong>=a11b22c33d44&amp;<strong>lat</strong>=[latitude]&amp;<strong>lng</strong>=[longitude]&amp;<strong>radius</strong>=[distance_in_metres]")
+    expect(helper.api_example_postcode_url_html(format: "rss", key: "a11b22")).to eq("http://api.planningalerts.org.au/applications.rss?<strong>key</strong>=a11b22&amp;<strong>postcode</strong>=[postcode]")
+  end
 end
