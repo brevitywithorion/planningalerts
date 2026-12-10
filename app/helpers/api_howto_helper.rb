@@ -20,6 +20,14 @@ module ApiHowtoHelper
     safe_join([first, "?", query])
   end
 
+  # Replaces the stand-in value of one query parameter with a label, such as
+  # "key=22" with "key=[key]". Only that parameter's value is matched, so the
+  # same digits in the host, port or another parameter are left alone.
+  sig { params(url: String, param: String, stand_in: String, label: String).returns(String) }
+  def label_query_value(url, param, stand_in, label)
+    url.sub(/([?&]#{Regexp.escape(param)}=)#{Regexp.escape(stand_in)}(?=&|\z)/, "\\1#{label}")
+  end
+
   sig { returns(T.nilable(ApiKey)) }
   def api_key_object
     current_user&.api_keys&.first
@@ -156,27 +164,29 @@ module ApiHowtoHelper
   sig { params(format: String, key: T.nilable(String)).returns(String) }
   def api_example_latlong_url_html(format:, key:)
     t = api_example_latlong_url(format:, key: key || "44", lat: "11", lng: "22", radius: "33")
-    t = t.sub("11", "[latitude]")
-    t = t.sub("22", "[longitude]")
-    t = t.sub("33", "[distance_in_metres]")
-    t = t.sub("44", "[key]") if key.nil?
+    t = label_query_value(t, "lat", "11", "[latitude]")
+    t = label_query_value(t, "lng", "22", "[longitude]")
+    t = label_query_value(t, "radius", "33", "[distance_in_metres]")
+    t = label_query_value(t, "key", "44", "[key]") if key.nil?
     htmlify(t)
   end
 
   sig { params(format: String, key: T.nilable(String)).returns(String) }
   def api_example_area_url_html(format:, key:)
     t = api_example_area_url(format:, key: key || "33", bottom_left_lat: "11", bottom_left_lng: "22", top_right_lat: "11", top_right_lng: "22")
-    t = t.gsub("11", "[latitude]")
-    t = t.gsub("22", "[longitude]")
-    t = t.sub("33", "[key]") if key.nil?
+    t = label_query_value(t, "bottom_left_lat", "11", "[latitude]")
+    t = label_query_value(t, "bottom_left_lng", "22", "[longitude]")
+    t = label_query_value(t, "top_right_lat", "11", "[latitude]")
+    t = label_query_value(t, "top_right_lng", "22", "[longitude]")
+    t = label_query_value(t, "key", "33", "[key]") if key.nil?
     htmlify(t)
   end
 
   sig { params(format: String, key: T.nilable(String)).returns(String) }
   def api_example_authority_url_html(format:, key:)
     t = api_example_authority_url(format:, key: key || "22", authority: "11")
-    t = t.sub("11", "[name]")
-    t = t.sub("22", "[key]") if key.nil?
+    t = t.sub("/authorities/11/", "/authorities/[name]/")
+    t = label_query_value(t, "key", "22", "[key]") if key.nil?
     htmlify(t)
   end
 
@@ -190,34 +200,34 @@ module ApiHowtoHelper
   end
   def api_example_postcode_url_html(format:, key:, postcode: nil, extra_params: {})
     t = api_example_postcode_url(format:, key: key || "22", postcode: postcode || "11", extra_params:)
-    t = t.sub("11", "[postcode]")
-    t = t.sub("22", "[key]") if key.nil?
+    t = label_query_value(t, "postcode", "11", "[postcode]")
+    t = label_query_value(t, "key", "22", "[key]") if key.nil?
     htmlify(t)
   end
 
   sig { params(format: String, key: T.nilable(String)).returns(String) }
   def api_example_suburb_state_and_postcode_url_html(format:, key:)
     t = api_example_suburb_state_and_postcode_url(format:, key: key || "44", suburb: "11", state: "22", postcode: "33")
-    t = t.sub("11", "[suburb]")
-    t = t.sub("22", "[state]")
-    t = t.sub("33", "[postcode]")
-    t = t.sub("44", "[key]") if key.nil?
+    t = label_query_value(t, "suburb", "11", "[suburb]")
+    t = label_query_value(t, "state", "22", "[state]")
+    t = label_query_value(t, "postcode", "33", "[postcode]")
+    t = label_query_value(t, "key", "44", "[key]") if key.nil?
     htmlify(t)
   end
 
   sig { params(format: String, key: T.nilable(String)).returns(String) }
   def api_example_all_url_html(format:, key:)
     t = api_example_all_url(format:, key: key || "22", since_id: "11")
-    t = t.sub("11", "[since_id]")
-    t = t.sub("22", "[key]") if key.nil?
+    t = label_query_value(t, "since_id", "11", "[since_id]")
+    t = label_query_value(t, "key", "22", "[key]") if key.nil?
     htmlify(t)
   end
 
   sig { params(format: String, key: T.nilable(String)).returns(String) }
   def api_example_date_scraped_url_html(format:, key:)
     t = api_example_date_scraped_url(format:, key: key || "22", date_scraped: "11")
-    t = t.sub("11", "[date_scraped]")
-    t = t.sub("22", "[key]") if key.nil?
+    t = label_query_value(t, "date_scraped", "11", "[date_scraped]")
+    t = label_query_value(t, "key", "22", "[key]") if key.nil?
     htmlify(t)
   end
 
@@ -229,7 +239,7 @@ module ApiHowtoHelper
   sig { params(format: String, key: T.nilable(String), extra_params: T::Hash[Symbol, T.any(String, Integer)]).returns(String) }
   def api_example_authorities_url_html(format:, key:, extra_params: {})
     t = api_example_authorities_url(format:, key: key || "22", extra_params:)
-    t = t.sub("22", "[key]") if key.nil?
+    t = label_query_value(t, "key", "22", "[key]") if key.nil?
     htmlify(t)
   end
 end
